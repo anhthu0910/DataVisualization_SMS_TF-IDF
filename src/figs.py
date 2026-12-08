@@ -132,12 +132,12 @@ def fig2_top_terms(top):
         figsize=(COL2, 3.2)
     )
 
-    for ax, side, label in zip(
-        axes,
-        ("Spam", "Ham"),
-        ("a", "b")
-    ):
-
+    max_value = max(
+        top["m_S"].max(),
+        top["m_H"].max()
+    ) * 1.1
+    
+    for ax, side, label in zip(axes, ("Spam", "Ham"), ("a", "b")):
         # Select terms belonging to the current group
         d = top[top["side"] == side].copy()
 
@@ -148,31 +148,20 @@ def fig2_top_terms(top):
         height = 0.38
 
         # Mean TF-IDF in Spam messages
-        ax.barh(
-            y + height / 2,
-            d["m_S"],
-            height,
-            color=C["spam"],
-            label="Spam"
-        )
+        ax.barh(y + height / 2, d["m_S"], height, color=C["spam"], label="Spam")
 
         # Mean TF-IDF in Ham messages
-        ax.barh(
-            y - height / 2,
-            d["m_H"],
-            height,
-            color=C["ham"],
-            label="Ham"
-        )
+        ax.barh(y - height / 2, d["m_H"], height, color=C["ham"], label="Ham")
 
         ax.set_yticks(y, d["term"])
         ax.set_xlabel("Mean TF-IDF")
+        ax.set_xlim(0, max_value)
 
         rank_label = "Δ" if side == "Spam" else "−Δ"
 
         ax.set_title(
             f"{side}-side terms (ranked by {rank_label})",
-            loc="right"
+            loc="center"
         )
 
         panel_label(ax, label)

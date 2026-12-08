@@ -118,7 +118,7 @@ def run_analysis(df, cfg, view="all", min_df=5, return_full=False):
     """
 
     # Calculate TF-IDF statistics
-    tab, vec, XS, XH = compute_table(df, cfg, min_df)
+    tab, _, _, _ = compute_table(df, cfg, min_df)
 
     # Select distinctive terms
     top = select_top(tab, view=view)
