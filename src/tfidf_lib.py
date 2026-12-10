@@ -64,8 +64,14 @@ def compute_table(df, cfg, min_df=5):
     mS = sS / nS
     mH = sH / nH
 
+    cS = np.divide(sS, kS, out=np.zeros_like(sS, dtype=float), where=kS != 0)
+    cH = np.divide(sH, kH, out=np.zeros_like(sH, dtype=float), where=kH != 0)
+
     # 5. Calculate the difference in Mean TF-IDF
     delta = mS - mH
+
+    d_prev = (pS - pH) * (cS + cH) / 2
+    d_int = (cS - cH) * (pS + pH) / 2
 
     # 6. Create the results table
     tab = pd.DataFrame({
@@ -77,7 +83,11 @@ def compute_table(df, cfg, min_df=5):
         "DF_H": pH,
         "m_S": mS,
         "m_H": mH,
-        "delta": delta
+        "c_S": cS,
+        "c_H": cH,
+        "delta": delta,
+        "d_prev": d_prev,
+        "d_int": d_int
     })
 
     return tab, vec, XS, XH

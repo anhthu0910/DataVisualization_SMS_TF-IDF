@@ -3,6 +3,7 @@
 
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MultipleLocator
 
 # Figure sizes in inches
 COL1, COL2 = 3.5, 7.16
@@ -252,3 +253,73 @@ def fig3_jaccard(spam_matrix, ham_matrix):
     )
 
     return fig
+
+def fig2_rq1_distinctiveness(top):
+    """
+    Cleveland Dot Plot for RQ1.
+
+    Display the distinctive terms separately for Spam and Ham.
+    Spam is ranked by delta.
+    Ham is ranked by -delta.
+
+    Parameters
+    ----------
+    top : DataFrame
+        Contains side, term, and delta.
+    """
+
+    fig, axes = plt.subplots(1, 2, figsize=(COL2, 3.5))
+
+    panels = [
+        ("Spam", "spam", "Distinctiveness score (Δ)"),
+        ("Ham", "ham", "Distinctiveness score (−Δ)")
+    ]
+
+    for ax, (side, color, xlabel), label in zip(axes, panels, ("a", "b")):
+        # Select terms for the current group
+        d = top[top["side"] == side].copy()
+
+        # Calculate the distinctiveness score
+        if side == "Spam":
+            d["score"] = d["delta"]
+        else:
+            d["score"] = -d["delta"]
+
+        # Rank from highest to lowest
+        d = d.sort_values("score", ascending=False)
+
+        y = np.arange(len(d))
+
+        # Draw horizontal stems
+        ax.hlines(y=y, xmin=0, xmax=d["score"], color=C[color], linewidth=1.2, alpha=0.65)
+
+        # Draw dots
+        ax.scatter(d["score"], y, color=C[color], s=22, zorder=3)
+
+        # Display term labels
+        ax.set_yticks(y)
+        ax.set_yticklabels(d["term"])
+        
+        ax.invert_yaxis()
+
+        # Independent scale for each group
+        max_score = d["score"].max()
+
+        # Set the same tick interval for both panels
+        tick_interval = 0.01
+
+        # Keep independent axis limits for each panel
+        x_upper = np.ceil(max_score * 1.05 / tick_interval) * tick_interval
+        ax.set_xlim(0, x_upper)
+
+        # Set identical spacing between ticks
+        ax.xaxis.set_major_locator(MultipleLocator(tick_interval))
+        ax.set_xlabel(xlabel)
+        ax.set_title(f"{side}-side distinctive terms", loc="center")
+
+        ax.grid(axis="x", linestyle="--", alpha=0.3)
+
+        panel_label(ax, label)
+    fig.tight_layout()
+    return fig
+
